@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confluence — Where the Streams Meet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2ebdd;
+    --paper-2:#ece3d1;
+    --ink:#241f18;
+    --ink-soft:#5a4f40;
+    --ink-faint:#8a7c66;
+    --line:#d8cdb6;
+    --accent:#2f5d5a;        /* river / interactive */
+    --accent-deep:#234644;
+    --gold:#a9762b;
+    --vedanta:#c2782e;
+    --stoic:#566b7d;
+    --taoism:#4f7a5e;
+    --buddhism:#9a4f3a;
+    --shadow:0 1px 2px rgba(40,30,15,.06), 0 12px 34px -18px rgba(40,30,15,.34);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Spectral',Georgia,serif;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* paper grain */
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 26px 120px;}
+
+  /* ---------- HERO ---------- */
+  header{padding:64px 0 26px;text-align:center;}
+  .streams-svg{width:120px;height:64px;margin:0 auto 24px;display:block;opacity:.9;}
+  .eyebrow{
+    font-family:'Spectral';font-style:italic;color:var(--ink-faint);
+    font-size:.92rem;letter-spacing:.04em;margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces';font-weight:400;font-size:clamp(2.7rem,9vw,4.1rem);
+    line-height:1.02;letter-spacing:-.015em;color:var(--ink);
+  }
+  h1 em{font-style:italic;color:var(--accent-deep);}
+  .lede{
+    font-size:1.06rem;color:var(--ink-soft);max-width:52ch;margin:20px auto 0;
+  }
+  .honest{
+    font-style:italic;color:var(--ink-faint);font-size:.92rem;
+    max-width:50ch;margin:18px auto 0;
+  }
+  .rule{
+    width:46px;height:1px;background:var(--ink-faint);opacity:.5;
+    margin:38px auto 0;
+  }
+
+  /* ---------- INDEX ---------- */
+  .index-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin:44px 0 6px;
+  }
+  .index-head h2{
+    font-family:'Fraunces';font-weight:400;font-size:1.05rem;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .index-head span{font-style:italic;color:var(--ink-faint);font-size:.9rem;}
+
+  .theme{
+    display:grid;grid-template-columns:48px 1fr 22px;align-items:center;gap:14px;
+    padding:22px 4px;border-top:1px solid var(--line);cursor:pointer;
+    transition:padding-left .35s ease;
+  }
+  .theme:last-of-type{border-bottom:1px solid var(--line);}
+  .theme:hover{padding-left:10px;}
+  .theme .num{
+    font-family:'Fraunces';font-size:1.5rem;font-weight:300;color:var(--ink-faint);
+    font-variant-numeric:lining-nums;
+  }
+  .theme .t-body .t-title{
+    font-family:'Fraunces';font-size:1.42rem;font-weight:400;line-height:1.1;
+    color:var(--ink);
+  }
+  .theme .t-body .t-term{
+    font-style:italic;color:var(--accent);font-size:1rem;margin-left:8px;
+    font-family:'Spectral';
+  }
+  .theme .t-body .t-essence{color:var(--ink-soft);font-size:.98rem;margin-top:3px;}
+  .theme .arrow{color:var(--ink-faint);transition:transform .35s ease;font-size:1.1rem;text-align:right;}
+  .theme:hover .arrow{transform:translateX(4px);color:var(--accent);}
+
+  /* ---------- DETAIL ---------- */
+  .detail{display:none;}
+  .detail.active{display:block;animation:rise .5s cubic-bezier(.2,.7,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .back{
+    display:inline-flex;align-items:center;gap:8px;background:none;border:none;
+    color:var(--ink-soft);font-family:'Spectral';font-style:italic;font-size:1rem;
+    cursor:pointer;padding:40px 0 8px;
+  }
+  .back:hover{color:var(--accent);}
+  .d-head{margin:14px 0 6px;}
+  .d-num{font-family:'Fraunces';font-size:1rem;color:var(--ink-faint);letter-spacing:.1em;}
+  .d-title{font-family:'Fraunces';font-weight:400;font-size:clamp(2rem,7vw,2.9rem);line-height:1.05;letter-spacing:-.01em;margin-top:6px;}
+  .d-essence{font-size:1.14rem;color:var(--ink-soft);font-style:italic;margin-top:14px;max-width:46ch;}
+
+  .streams{margin:34px 0 0;}
+  .stream{
+    padding:20px 0 20px 20px;border-left:3px solid var(--c);position:relative;
+    border-top:1px solid var(--line);
+  }
+  .stream:first-child{border-top:none;}
+  .stream .s-name{
+    font-family:'Fraunces';font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--c);font-weight:500;
+  }
+  .stream .s-term{font-style:italic;color:var(--ink);font-size:1.08rem;margin:4px 0 4px;}
+  .stream .s-term .script{font-style:normal;color:var(--ink-faint);font-size:.96rem;margin-left:6px;}
+  .stream .s-gloss{color:var(--ink-soft);font-size:1rem;}
+
+  .meet{
+    margin:30px 0 0;padding:26px 24px;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:3px;position:relative;box-shadow:var(--shadow);
+  }
+  .meet .m-label{
+    font-family:'Fraunces';font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:10px;
+  }
+  .meet p{font-size:1.08rem;color:var(--ink);}
+
+  .seed-block{text-align:center;margin:42px 0 0;}
+  .seed-block .s-label{
+    font-family:'Spectral';font-style:italic;color:var(--ink-faint);font-size:.95rem;margin-bottom:14px;
+  }
+  .seed-block .seed{
+    font-family:'Fraunces';font-weight:300;font-size:clamp(1.5rem,5vw,2.1rem);
+    line-height:1.25;color:var(--accent-deep);max-width:24ch;margin:0 auto;
+  }
+  .sit-btn{
+    display:inline-block;margin:32px auto 0;background:var(--accent);color:var(--paper);
+    border:none;font-family:'Fraunces';font-size:1rem;letter-spacing:.04em;
+    padding:15px 38px;border-radius:40px;cursor:pointer;box-shadow:var(--shadow);
+    transition:transform .25s ease,background .25s ease;
+  }
+  .sit-btn:hover{background:var(--accent-deep);transform:translateY(-2px);}
+
+  /* ---------- SIT (timer) ---------- */
+  .sit-overlay{
+    position:fixed;inset:0;z-index:50;background:#16201f;
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    color:#e8e2d2;text-align:center;padding:30px;
+  }
+  .sit-overlay.active{display:flex;animation:fade .6s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .sit-overlay .sit-seed{
+    font-family:'Fraunces';font-weight:300;font-size:clamp(1.3rem,4.5vw,1.9rem);
+    color:#cdbf9b;max-width:22ch;margin-bottom:46px;line-height:1.3;
+  }
+  .breath{
+    width:170px;height:170px;border-radius:50%;position:relative;margin-bottom:46px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .breath .ring{
+    position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%, rgba(120,180,170,.32), rgba(47,93,90,.12) 60%, transparent 72%);
+    border:1px solid rgba(180,210,200,.28);
+    transform:scale(.62);
+  }
+  .breath.run .ring{animation:breathe 11s ease-in-out infinite;}
+  @keyframes breathe{
+    0%{transform:scale(.62);}
+    45%{transform:scale(1);}
+    50%{transform:scale(1);}
+    95%{transform:scale(.62);}
+    100%{transform:scale(.62);}
+  }
+  .breath .cue{
+    position:relative;z-index:2;font-family:'Spectral';font-style:italic;
+    color:#bcd3cb;font-size:1.02rem;letter-spacing:.02em;opacity:.9;
+  }
+  .clock{font-family:'Fraunces';font-weight:300;font-size:3.2rem;letter-spacing:.02em;color:#e8e2d2;font-variant-numeric:tabular-nums;}
+  .presets{display:flex;gap:10px;margin:24px 0 4px;flex-wrap:wrap;justify-content:center;}
+  .preset{
+    background:transparent;border:1px solid rgba(200,215,205,.3);color:#cdbf9b;
+    font-family:'Fraunces';font-size:.95rem;padding:8px 18px;border-radius:30px;cursor:pointer;
+    transition:all .2s ease;
+  }
+  .preset.sel{background:rgba(120,170,160,.18);border-color:rgba(160,200,185,.6);color:#eef0e4;}
+  .preset:hover{border-color:rgba(160,200,185,.6);}
+  .controls{display:flex;gap:14px;margin-top:26px;align-items:center;}
+  .ctrl{
+    background:#2f5d5a;border:none;color:#eef0e4;font-family:'Fraunces';font-size:1rem;
+    padding:13px 34px;border-radius:34px;cursor:pointer;transition:background .2s ease,transform .2s ease;
+  }
+  .ctrl:hover{background:#3a716d;transform:translateY(-1px);}
+  .ctrl.ghost{background:transparent;border:1px solid rgba(200,215,205,.3);color:#cdbf9b;padding:13px 26px;}
+  .sit-close{
+    position:absolute;top:24px;right:26px;background:none;border:none;color:#9fb3a9;
+    font-size:1.7rem;cursor:pointer;line-height:1;font-family:'Spectral';
+  }
+  .sit-close:hover{color:#eef0e4;}
+  .bell-toggle{
+    position:absolute;top:26px;left:26px;background:none;border:none;color:#9fb3a9;
+    font-family:'Spectral';font-style:italic;font-size:.9rem;cursor:pointer;
+  }
+  .bell-toggle:hover{color:#eef0e4;}
+  .done-msg{
+    font-family:'Fraunces';font-style:italic;color:#cdbf9b;font-size:1.1rem;
+    margin-top:20px;height:1.2em;opacity:0;transition:opacity .6s ease;
+  }
+  .done-msg.show{opacity:1;}
+
+  footer{text-align:center;margin-top:64px;color:var(--ink-faint);font-style:italic;font-size:.9rem;}
+  footer .dot{margin:0 8px;opacity:.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="streams-svg" viewBox="0 0 120 64" fill="none">
+      <path d="M2 6 C 40 14, 48 28, 60 40" stroke="#c2782e" stroke-width="1.4" opacity=".85"/>
+      <path d="M40 2 C 54 18, 56 30, 60 40" stroke="#566b7d" stroke-width="1.4" opacity=".85"/>
+      <path d="M80 2 C 66 18, 64 30, 60 40" stroke="#4f7a5e" stroke-width="1.4" opacity=".85"/>
+      <path d="M118 6 C 80 14, 72 28, 60 40" stroke="#9a4f3a" stroke-width="1.4" opacity=".85"/>
+      <path d="M60 40 C 60 50, 60 56, 60 62" stroke="#2f5d5a" stroke-width="2.2"/>
+      <circle cx="60" cy="40" r="3.4" fill="#2f5d5a"/>
+    </svg>
+    <div class="eyebrow">A cross-tradition contemplation tool</div>
+    <h1>Confluence</h1>
+    <p class="lede">Vedānta, Stoicism, Taoism, and Buddhism disagree about almost everything — what reality is, what survives death, whether there is a self at all. Yet when each turns to the question of <em>how to hold a mind</em>, they keep arriving at the same few places.</p>
+    <p class="honest">These are six of those meeting points — not a claim that the paths are one, but a record of where the rivers run alongside each other. Sit with one.</p>
+    <div class="rule"></div>
+  </header>
+
+  <main>
+    <div id="indexView">
+      <div class="index-head">
+        <h2>The Six Meetings</h2>
+        <span>choose one to enter</span>
+      </div>
+      <div id="themeList"></div>
+    </div>
+
+    <div id="detailView" class="detail"></div>
+  </main>
+
+  <footer id="footer">
+    Many paths <span class="dot">·</span> one mountain <span class="dot">·</span> walk slowly
+  </footer>
+</div>
+
+<!-- SIT OVERLAY -->
+<div class="sit-overlay" id="sitOverlay">
+  <button class="sit-close" id="sitClose" aria-label="close">×</button>
+  <button class="bell-toggle" id="bellToggle">bell: on</button>
+  <div class="sit-seed" id="sitSeed"></div>
+  <div class="breath" id="breath">
+    <div class="ring"></div>
+    <div class="cue" id="cue">be still</div>
+  </div>
+  <div class="clock" id="clock">21:00</div>
+  <div class="presets" id="presets"></div>
+  <div class="controls">
+    <button class="ctrl ghost" id="resetBtn">reset</button>
+    <button class="ctrl" id="startBtn">begin</button>
+  </div>
+  <div class="done-msg" id="doneMsg">the sitting is complete</div>
+</div>
+
+<script>
+const THEMES = [
+  {
+    n:"I", title:"The Witness", term:"sākṣī",
+    essence:"Awareness watches the storm without becoming the storm.",
+    streams:[
+      {trad:"Vedānta", c:"--vedanta", term:"Sākṣī", script:"साक्षी", gloss:"The witness-consciousness. You are the seer, never the seen — neti neti, not this, not this."},
+      {trad:"Stoicism", c:"--stoic", term:"Prosochē / hēgemonikon", script:"προσοχή", gloss:"The ruling faculty stands at the gate, watching each impression before it grants assent."},
+      {trad:"Taoism", c:"--taoism", term:"The empty hub", script:"無", gloss:"Thirty spokes share one hub; it is the hollow centre that makes the wheel turn. Rest there."},
+      {trad:"Buddhism", c:"--buddhism", term:"Sati / vipassanā", script:"सति", gloss:"Bare noticing. Watch the mind as something arising — an event, not an owner."}
+    ],
+    meet:"Freedom begins the instant you stop being the experience and become the one aware of it. Each tradition installs a small distance between you and your own mind — and calls that distance liberty.",
+    seed:"I am the space in which this appears."
+  },
+  {
+    n:"II", title:"What Is Mine", term:"the dichotomy of control",
+    essence:"Pour yourself into the act; let the result go.",
+    streams:[
+      {trad:"Stoicism", c:"--stoic", term:"Tà eph' hēmin", script:"ἐφ' ἡμῖν", gloss:"Some things are up to us — judgement, will, action. Outcomes are not. Peace lives only in the first column."},
+      {trad:"Vedānta", c:"--vedanta", term:"Niṣkāma karma", script:"निष्काम कर्म", gloss:"Your claim is to the action alone, never to its fruits. Act fully; offer the result."},
+      {trad:"Taoism", c:"--taoism", term:"Wu wei", script:"無為", gloss:"Effortless action. Stop forcing the river. Move with it, and arrive without straining."},
+      {trad:"Buddhism", c:"--buddhism", term:"Releasing taṇhā", script:"तृष्णा", gloss:"Suffering is the gap between what is and what we demand. Loosen the demand, not the effort."}
+    ],
+    meet:"Suffering is friction between reality and our grip on it. None of these traditions tells you to stop acting — they tell you to stop owning the outcome. Loosen the grip; keep the work.",
+    seed:"I do the work. I release the outcome."
+  },
+  {
+    n:"III", title:"Everything Flows", term:"impermanence",
+    essence:"Nothing you can hold will stay — and that is the nature of things, not a wound.",
+    streams:[
+      {trad:"Buddhism", c:"--buddhism", term:"Anicca", script:"अनिच्च", gloss:"All formations are impermanent. Clinging to the changing is the very root of pain."},
+      {trad:"Taoism", c:"--taoism", term:"The Way as water", script:"道", gloss:"The Tao flows like water — always moving, always yielding, always arriving where it must."},
+      {trad:"Stoicism", c:"--stoic", term:"Panta rhei", script:"πάντα ῥεῖ", gloss:"No one steps in the same river twice. Time itself is a river of passing events; watch it run."},
+      {trad:"Vedānta", c:"--vedanta", term:"Neti neti", script:"नेति नेति", gloss:"Whatever changes is not the Self. Peel away the perishable and find what does not move."}
+    ],
+    meet:"Each names a river. Buddhism and Stoicism say: flow with it, stop grabbing. Vedānta adds a second instruction — find the bank that the river runs past but never carries away.",
+    seed:"Let it arise. Let it pass. Don't grab the river."
+  },
+  {
+    n:"IV", title:"Facing Death", term:"memento mori · maraṇasati",
+    essence:"Keep death close, and life comes sharply into focus.",
+    streams:[
+      {trad:"Stoicism", c:"--stoic", term:"Memento mori", script:"", gloss:"You could leave life right now. Let that govern everything you do and say and refuse to postpone."},
+      {trad:"Buddhism", c:"--buddhism", term:"Maraṇasati", script:"मरणस्सति", gloss:"Death is certain; its hour is not. Meditate on it daily, and the trivial loses its grip."},
+      {trad:"Vedānta", c:"--vedanta", term:"Amṛta", script:"अमृत", gloss:"The body falls; the witness does not. The deathless is not reached — it is what you already are."},
+      {trad:"Taoism", c:"--taoism", term:"Return to the root", script:"歸根", gloss:"Death is return. The ten thousand things go back to the source. To accept it is to be at ease."}
+    ],
+    meet:"Three of the four use death as a knife to cut life clean — to wake you now. Vedānta turns the knife around and points past death entirely, to what was never born and so cannot end.",
+    seed:"This breath could be the last. What still matters?"
+  },
+  {
+    n:"V", title:"The Whole", term:"oneness · the view from above",
+    essence:"Step back far enough and the boundaries dissolve.",
+    streams:[
+      {trad:"Vedānta", c:"--vedanta", term:"Tat tvam asi", script:"तत्त्वमसि", gloss:"\u201cThat thou art.\u201d The Self in you is the Self of all. Brahman alone is — the rest is name and form."},
+      {trad:"Stoicism", c:"--stoic", term:"Sympatheia", script:"συμπάθεια", gloss:"All things are woven into one fabric. Rise high enough in the mind and see the whole at once."},
+      {trad:"Buddhism", c:"--buddhism", term:"Paṭicca-samuppāda", script:"प्रतीत्यसमुत्पाद", gloss:"Dependent origination. Nothing stands alone; everything inter-is, arising only in relation."},
+      {trad:"Taoism", c:"--taoism", term:"The ten thousand things", script:"萬物", gloss:"All things arise from the One and return to it. Separation is appearance; unity is the ground."}
+    ],
+    meet:"From the summit the four paths look like one. Each says, in its own grammar, that separateness is the view from too close — and that a wider lens is not an idea to believe but a perspective to inhabit.",
+    seed:"Zoom out. See this moment inside the whole."
+  },
+  {
+    n:"VI", title:"Only Now", term:"presence",
+    essence:"Life is only ever happening here.",
+    streams:[
+      {trad:"Taoism", c:"--taoism", term:"Ziran", script:"自然", gloss:"Naturalness — being exactly as one spontaneously is, here, without contrivance or rehearsal."},
+      {trad:"Stoicism", c:"--stoic", term:"The present", script:"τὸ παρόν", gloss:"Confine yourself to the present. It is the only thing anyone can lose, because it is all anyone has."},
+      {trad:"Buddhism", c:"--buddhism", term:"Mindfulness", script:"सम्मासति", gloss:"The past is memory, the future imagination. Awareness happens in one place only — now."},
+      {trad:"Vedānta", c:"--vedanta", term:"The ever-present Self", script:"नित्य", gloss:"The Self never left the now to be sought elsewhere. It is the nearest thing, mistaken for the farthest."}
+    ],
+    meet:"The mind travels constantly; awareness never moves. All four traditions, by different roads, walk you back to the single moment you are always already standing in.",
+    seed:"Drop the past. Drop the future. Only this."
+  }
+];
+
+const PRESETS = [5,11,21];
+let current = null;
+
+/* ---------- render index ---------- */
+const list = document.getElementById('themeList');
+THEMES.forEach((t,i)=>{
+  const row = document.createElement('div');
+  row.className='theme';
+  row.innerHTML = `
+    <div class="num">${t.n}</div>
+    <div class="t-body">
+      <div><span class="t-title">${t.title}</span><span class="t-term">${t.term}</span></div>
+      <div class="t-essence">${t.essence}</div>
+    </div>
+    <div class="arrow">→</div>`;
+  row.addEventListener('click',()=>openDetail(i));
+  list.appendChild(row);
+});
+
+/* ---------- detail ---------- */
+const indexView = document.getElementById('indexView');
+const detailView = document.getElementById('detailView');
+const footer = document.getElementById('footer');
+
+function openDetail(i){
+  current = i;
+  const t = THEMES[i];
+  const streamHTML = t.streams.map(s=>`
+    <div class="stream" style="--c:var(${s.c})">
+      <div class="s-name">${s.trad}</div>
+      <div class="s-term">${s.term}${s.script?`<span class="script">${s.script}</span>`:''}</div>
+      <div class="s-gloss">${s.gloss}</div>
+    </div>`).join('');
+  detailView.innerHTML = `
+    <button class="back" id="backBtn">← all six meetings</button>
+    <div class="d-head">
+      <div class="d-num">MEETING ${t.n}</div>
+      <h2 class="d-title">${t.title}</h2>
+      <p class="d-essence">${t.essence}</p>
+    </div>
+    <div class="streams">${streamHTML}</div>
+    <div class="meet">
+      <div class="m-label">Where they meet</div>
+      <p>${t.meet}</p>
+    </div>
+    <div class="seed-block">
+      <div class="s-label">A seed to hold</div>
+      <div class="seed">${t.seed}</div>
+      <button class="sit-btn" id="sitOpen">Sit with this →</button>
+    </div>`;
+  indexView.style.display='none';
+  footer.style.display='none';
+  detailView.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  document.getElementById('backBtn').addEventListener('click',closeDetail);
+  document.getElementById('sitOpen').addEventListener('click',()=>openSit(t.seed));
+}
+function closeDetail(){
+  detailView.classList.remove('active');
+  detailView.innerHTML='';
+  indexView.style.display='block';
+  footer.style.display='block';
+}
+
+/* ---------- sit / timer ---------- */
+const sitOverlay=document.getElementById('sitOverlay');
+const sitSeed=document.getElementById('sitSeed');
+const clockEl=document.getElementById('clock');
+const presetsEl=document.getElementById('presets');
+const breath=document.getElementById('breath');
+const cue=document.getElementById('cue');
+const startBtn=document.getElementById('startBtn');
+const resetBtn=document.getElementById('resetBtn');
+const doneMsg=document.getElementById('doneMsg');
+const bellToggle=document.getElementById('bellToggle');
+
+let duration=21*60, remaining=duration, timer=null, running=false, bellOn=true, cueTimer=null, audioCtx=null;
+
+PRESETS.forEach(m=>{
+  const b=document.createElement('button');
+  b.className='preset'+(m===21?' sel':'');
+  b.textContent=m+' min';
+  b.dataset.min=m;
+  b.addEventListener('click',()=>{
+    if(running) return;
+    document.querySelectorAll('.preset').forEach(p=>p.classList.remove('sel'));
+    b.classList.add('sel');
+    duration=m*60; remaining=duration; renderClock();
+  });
+  presetsEl.appendChild(b);
+});
+
+function renderClock(){
+  const mm=String(Math.floor(remaining/60)).padStart(2,'0');
+  const ss=String(remaining%60).padStart(2,'0');
+  clockEl.textContent=`${mm}:${ss}`;
+}
+function openSit(seed){
+  sitSeed.textContent=seed;
+  remaining=duration; renderClock();
+  doneMsg.classList.remove('show');
+  sitOverlay.classList.add('active');
+}
+function closeSit(){
+  stopTimer(); sitOverlay.classList.remove('active');
+}
+function startTimer(){
+  if(running) return;
+  running=true; startBtn.textContent='pause';
+  breath.classList.add('run');
+  initAudio();
+  // breath cue cycling with the 11s animation (5.5s in / 5.5s out)
+  cue.textContent='breathe in';
+  let phase=true;
+  cueTimer=setInterval(()=>{phase=!phase;cue.textContent=phase?'breathe in':'breathe out';},5500);
+  timer=setInterval(()=>{
+    remaining--; renderClock();
+    if(remaining<=0){finishTimer();}
+  },1000);
+}
+function pauseTimer(){
+  running=false; startBtn.textContent='resume';
+  breath.classList.remove('run');
+  clearInterval(timer); clearInterval(cueTimer);
+}
+function stopTimer(){
+  running=false; startBtn.textContent='begin';
+  breath.classList.remove('run'); cue.textContent='be still';
+  clearInterval(timer); clearInterval(cueTimer);
+}
+function resetTimer(){
+  stopTimer(); remaining=duration; renderClock(); doneMsg.classList.remove('show');
+}
+function finishTimer(){
+  stopTimer(); remaining=0; renderClock();
+  doneMsg.classList.add('show');
+  cue.textContent='';
+  if(bellOn) ringBell();
+}
+startBtn.addEventListener('click',()=>{ running?pauseTimer():startTimer(); });
+resetBtn.addEventListener('click',resetTimer);
+document.getElementById('sitClose').addEventListener('click',closeSit);
+bellToggle.addEventListener('click',()=>{bellOn=!bellOn;bellToggle.textContent='bell: '+(bellOn?'on':'off');});
+
+/* soft generated bell — no external assets */
+function initAudio(){
+  if(!audioCtx){
+    try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){audioCtx=null;}
+  }
+  if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+}
+function ringBell(){
+  if(!audioCtx) return;
+  const now=audioCtx.currentTime;
+  [432, 648].forEach((freq,idx)=>{
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(idx?0.06:0.14, now+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now+6);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now+6.2);
+  });
+}
+renderClock();
+
+/* esc to close overlays */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(sitOverlay.classList.contains('active')) closeSit();
+    else if(detailView.classList.contains('active')) closeDetail();
+  }
+});
+</script>
+</body>
+</html>
